@@ -37,81 +37,44 @@ const dotPositions = {
   ],
 };
 
-// ---------- สร้าง SVG ลูกเต๋า ----------
+// function can have parameters i.e. "value" in below function
+// possible values that this function can take are called arguments -> 1 , 2 , 3 , 4 , 5 , 6
+
 function createDiceSVG(value) {
   const dots = dotPositions[value] || dotPositions[1];
   const circles = dots
     .map(
       (dot) =>
-        `<circle cx="${dot.cx}" cy="${dot.cy}" r="10" fill="#4ADE80"></circle>`
+        `<circle cx="${dot.cx}" cy="${dot.cy}" r="10" fill="#4ADE80" ></circle>`
     )
     .join("");
 
   return `
-    <svg viewBox="0 0 100 100" class="w-full h-full">
-      <rect width="100" height="100" rx="15" ry="15" fill="#333"></rect>
-      ${circles}
+    <svg viewbox="0 0 100 100" class="w-full h-full">
+    <rect width="100" height="100" rx="15" ry="15" fill="#333"></rect>
+    ${circles}
     </svg>
-  `;
+    `;
 }
 
-// ---------- Render ลูกเต๋าตอนเขย่า ----------
-function renderDiceSet(count) {
-  const diceHTML = Array.from({ length: count })
-    .map(() => {
-      const temp = Math.floor(Math.random() * 6) + 1;
-      return `
-        <div class="w-12 h-12">
-          ${createDiceSVG(temp)}
-        </div>
-      `;
-    })
-    .join("");
-
-  diceDisplay.innerHTML = diceHTML;
-}
-
-// ---------- Render ผลสุดท้ายเป๊ะ ----------
-function renderDiceSetExact(values) {
-  const diceHTML = values
-    .map(
-      (v) => `
-      <div class="w-12 h-12">
-        ${createDiceSVG(v)}
-      </div>
-    `
-    )
-    .join("");
-
-  diceDisplay.innerHTML = diceHTML;
-}
-
-// ---------- History ----------
-function addRollToHistory(results) {
+function addRollToHistory(result) {
   if (noHistoryMessage) noHistoryMessage.remove();
-
   const item = document.createElement("div");
   item.className =
     "flex items-center justify-between py-2 border-b border-gray-200 text-gray-700";
 
   const now = new Date();
+
   const time = now.toLocaleTimeString([], {
     hour: "2-digit",
     minute: "2-digit",
   });
 
-  const label = results.join(", ");
-
-  item.innerHTML = `
-    <span class="font-medium">Roll: ${label}</span>
-    <span class="text-gray-500 text-sm">${time}</span>
-  `;
-
+  item.innerHTML = `<span class="font-medium">Roll: ${result}</span><span class="text-gray-500 text-sm">${time}</span>`;
   historyList.prepend(item);
   if (historyList.children.length > 10) historyList.lastChild.remove();
 }
 
-// ---------- ระบบเขย่าลูกเต๋า ----------
 function rollDice() {
   rollButton.disabled = true;
   diceDisplay.classList.add("animate-shake");
@@ -119,25 +82,23 @@ function rollDice() {
   let count = 0;
 
   const interval = setInterval(() => {
-    renderDiceSet(20); // 20 ลูกตอนกำลังเขย่า
-
+    const temp = Math.floor(Math.random() * 6) + 1;
+    // 1 -> 6, include 6
+    diceDisplay.innerHTML = createDiceSVG(temp);
     if (++count >= 10) {
       clearInterval(interval);
-
-      const finals = Array.from({ length: 20 }, () =>
-        Math.floor(Math.random() * 6) + 1
-      );
-
-      renderDiceSetExact(finals);
+      const final = Math.floor(Math.random() * 6) + 1;
+      diceDisplay.innerHTML = createDiceSVG(final);
       diceDisplay.classList.remove("animate-shake");
       rollButton.disabled = false;
-      addRollToHistory(finals);
+      addRollToHistory(final);
     }
   }, 100);
 }
 
-// ---------- Event ----------
+// we have prepared what we need above
+// now we will use it below
+
 rollButton.addEventListener("click", rollDice);
 
-// แสดงลูกเต๋าเริ่มต้น 20 ลูกหน้า 1
-renderDiceSetExact(Array(20).fill(1));
+diceDisplay.innerHTML = createDiceSVG(1);
